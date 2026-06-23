@@ -1,122 +1,71 @@
-# HonestDog AI-CEO — an autonomous agent organization
+# AI CEO
 
-> A sanitized case study of a production system that runs a real company's growth
-> with a hierarchy of LLM agents. The product code and live data stay private;
-> this repo documents the **architecture, the agent design, and the safety model**.
+> Give any company an autonomous **AI C-suite**. Point it at your GitHub repo and website, and a CEO, CMO, CPO, COO, and CTO read your codebase, product, and market — then run alongside you: a live dashboard, a weekly board deck, and a C-suite you can chat with and convene on hard problems.
 
-[HonestDog](https://honestdog.de) is a German dog-marketplace startup (SEO-first,
-B2B cost-per-lead) that I build and operate. To run growth without a team, I built
-an **AI operating company**: a CEO agent that reads the business metrics every day,
-sets priorities, and delegates to a hierarchy of specialist agents that research,
-write code, and ship — each behind explicit safety gates.
+Self-hosted. Bring your own AI. Your code and keys never leave your machine.
 
-This is the system I point to for **Applied AI / Solutions Architect / Forward-Deployed
-Engineer** conversations: it's not a demo, it's a multi-agent system making real
-decisions against a real P&L, with the guardrails that make that survivable.
+```bash
+npx ai-ceo --website yoursite.com --github you/your-repo
+```
+
+That's it. It clones your repo, reads your site, the C-suite analyzes everything, and you get a **grounded first board report + backlog** — opened in a local dashboard at http://localhost:4100.
 
 ---
 
-## The idea in one paragraph
+## What the onboarding does
 
-The entire organization is **plain Markdown files, reviewed like code**. An "employee"
-is a Claude subagent defined in a `.md` file. A subagent that holds the `Task` tool can
-spawn other subagents — that is literally how the CEO and leads "hire". Adding a role is
-a reviewed pull request. Claude does all the *reasoning, orchestration, coding and review*;
-a fleet of Gemini-backed AWS Lambdas does the *bulk generation, translation and
-fact-checking*. The agent tier never free-writes content in-session — it triggers a
-lambda in `dryRun` mode, reviews the report, then runs it for real.
+1. **Ingests** your repo (languages, dependencies, CI, tests, recent activity, GitHub stars/issues) and your website (positioning, SEO, structured data).
+2. **Asks** a clarifying question and **proposes a north-star** metric.
+3. The **C-suite reviews everything** — and the **CTO reads your actual code** to ground its findings.
+4. Writes a **first board report**: a finding per domain (Marketing / Product / Operations / Technology) and a prioritized, owner-tagged backlog.
 
-## Org chart
+> Tried on the [Hono](https://hono.dev) framework, the CTO verified its "zero dependencies" claim against `package.json`, confirmed the `RegExpRouter` implementation, and caught a real "12kB vs 14kB" copy mismatch between the README and the site — unprompted.
 
-```
-ceo (Opus) ── reads metrics, sets the week's priorities, delegates, reviews PRs, reports
- ├── lead-organic-growth (Opus)   top of funnel: traffic, indexed pages, rankings, backlinks
- │     ├── keyword-researcher          ├── technical-seo
- │     └── content-strategist          └── schema / internal-linking
- └── lead-conversion (Opus)        bottom of funnel: visitor → first buyer↔breeder contact
-       └── cro-analyst
- (shared pool) frontend-implementer · qa-reviewer
-```
+## What you get (the dashboard)
 
-A redacted copy of the two top-level agent prompts lives in [`agents/`](./agents).
-The full design is in [`architecture.md`](./architecture.md).
-
-## The daily loop
-
-1. **Snapshot** — a deterministic script pulls the north-star metric (first
-   buyer↔breeder conversations) from the CMS, with prior-window deltas. No LLM in
-   this step: the number has to be trustworthy.
-2. **Enrich** — the CEO agent fills the funnel / traffic / rankings blanks using
-   read-only analytics tools wired in over **MCP** (Search Console, GA4, Ahrefs,
-   the product DB).
-3. **Decide** — it compares each metric to its OKR guardband, names the *single
-   largest absolute opportunity* (biggest drop-off in users, not %), and delegates
-   1–2 crisp briefs to the leads.
-4. **Execute** — a lead spawns specialists to locate the problem, then hands
-   `frontend-implementer` an exact spec. Code ships on a worktree branch →
-   `qa-reviewer` gate → PR.
-5. **Record** — every cycle appends to an immutable decision log and writes a
-   scannable report. The owner can grasp the company's state in 30 seconds.
-
-## Why it's interesting (for an Applied-AI reviewer)
-
-- **A real agent hierarchy, not a toy.** Agents read metrics, make trade-offs,
-  delegate, and review each other's code. The leverage rule ("name the one biggest
-  thing, not ten small things") is encoded in the prompt.
-- **Safety is designed in, not bolted on.** Autonomy is *earned across phases*
-  (see below). The review gate, CI-green requirement and rollback path exist
-  **before** any autonomy is granted.
-- **Division of intelligence.** Expensive reasoning (Claude) is separated from
-  cheap bulk work (Gemini Lambdas). The agent tier orchestrates; it doesn't grind.
-- **Tool use over MCP.** Agents reach live business systems (analytics, CMS, AWS)
-  through MCP servers — the same integration surface these roles build for customers.
-- **Production LLM patterns** that survived contact with reality:
-  - [`patterns/grounded-generation.md`](./patterns/grounded-generation.md) —
-    grounded generation **then an AI review gate**, with source citations, before
-    anything publishes.
-  - [`patterns/llm-dedup.md`](./patterns/llm-dedup.md) — a cheap, temperature-0
-    LLM as a tie-breaker for fuzzy record matching, with **hallucinated-ID
-    rejection** so the model can never invent a match.
-
-## The autonomy model
-
-Full autonomy is the *destination*, not the default. Each capability graduates
-only after the machinery to make it safe is proven.
-
-| Action | Phase 0 | Phase 1 (current) | Phase 2 (full) |
-|---|---|---|---|
-| Read metrics; write analysis/reports | auto | auto | auto |
-| Lambda `dryRun`; open a branch + PR | — | auto | auto |
-| Merge product code to `main` | — | **human** | auto *iff* CI-green + reviewer ✓ + not hot-path |
-| Production data writes | — | **human** (dry-run → report → apply) | allow-listed safe collections only |
-| Deploy infra / spend money | — | **human** | human (always) |
-
-**Hot-path denylist — never auto-merges, regardless of CI:** authentication,
-payments/checkout, and the conversation-creation write path. Some changes are
-never worth automating.
-
-**Always-on guardrails:** a tool deny-list (no destructive ops), an **editorial
-ethics filter** (the system refuses to generate buying/breeder content for
-breeds where that would promote inhumane breeding), a "latest-model-only" rule
-sourced from a single config file, and "the CMS has no undo, so every write is
-dry-run → report → apply, where the report *is* the rollback spec."
-
-## What's in this repo
-
-| Path | What |
+| Surface | What it shows |
 |---|---|
-| [`architecture.md`](./architecture.md) | Full architecture + a Mermaid diagram of the hierarchy and tool wiring |
-| [`agents/`](./agents) | Redacted copies of the CEO and a lead agent prompt + the roster |
-| [`patterns/grounded-generation.md`](./patterns/grounded-generation.md) | Grounded-generate-then-review content pattern (real code) |
-| [`patterns/llm-dedup.md`](./patterns/llm-dedup.md) | LLM-as-tie-breaker record matching (real code) |
+| **Boardroom** | Your north-star, signals, and trend at a glance |
+| **Org** | The C-suite + their domains, with live health |
+| **Chat** | Talk to any exec — grounded in your live data and code |
+| **Roundtable** | Convene the whole C-suite on an issue → one decision you can save |
+| **Report** | The board report + backlog |
+| **Systems / Flags** | Health of your automated systems and what needs your approval |
 
-## What's *not* here (on purpose)
+Plus a one-click **weekly board deck** (`npm run deck` → portable HTML / PDF).
 
-This is a sanitized excerpt of a private production system. Removed: API keys and
-tokens, customer/breeder data, exact revenue and conversion numbers, internal
-endpoint IDs, and the product source. What remains — the architecture, the agent
-prompts, the autonomy policy, and the two LLM patterns — is the transferable part.
+## Bring your own AI
 
----
+Set `AI_CEO_PROVIDER` (and the matching key) — nothing requires a metered Anthropic key:
 
-*Built and operated solo by [Sufyan Osamah](https://sufyanosamah.com). MIT licensed.*
+- **`claude`** *(default)* — the **Claude Agent SDK on your local Claude subscription**. Best quality, and the only mode where the CTO truly *reads* your code. No API key, no metered billing.
+- **`openai`** — `OPENAI_API_KEY`. Context-fed (the repo/site are summarized into the prompt).
+- **`gemini`** — `GEMINI_API_KEY`. Context-fed, on Google credits.
+
+## Private by design
+
+- The clone, the analysis, and your keys all stay **on your machine**.
+- The agents are **read-only** by default — they observe and advise; they never edit your code or push anything.
+- Self-host it 24/7 on your own always-on machine and reach it privately over Tailscale — see [HOSTING.md](./HOSTING.md).
+
+## How it works
+
+One **workspace** per company (`~/.ai-ceo/<company>/`): `config.json`, a generated `company-context.md`, the C-suite agent files, and the metrics/report/state the dashboard renders. Point `AI_CEO_HOME` at a workspace and the dashboard serves it. The agentic layer is provider-pluggable; the agent personas are plain markdown you can edit; the data is plain files you can read.
+
+## Run from source
+
+```bash
+git clone <this-repo> && cd ai-ceo && npm install
+npm run onboard -- --website yoursite.com --github you/repo   # onboarding
+npm run dev                                                   # http://localhost:4100
+```
+
+Verify with `npm run typecheck` and `npm run lint`. (Don't run `npm run build` during development — `next dev` is the workflow.)
+
+## License
+
+[MIT](./LICENSE)
+
+## Case study
+
+This project began as the autonomous C-suite for a real startup. The original architecture write-up, redacted agent prompts, and production LLM patterns are in [`case-study/`](case-study/).

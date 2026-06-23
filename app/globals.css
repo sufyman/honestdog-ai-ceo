@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   AI CEO Mission Control — "premium dark boardroom" theme.
+
+   Everything company-specific lives in the --brand-* block below. To re-skin for
+   another company (Phase 4 open-source), swap these ~6 values and nothing else.
+   The dark canvas + neutral panels are intentionally brand-agnostic.
+   ========================================================================== */
+
+@theme {
+  /* ---- Brand (swap these to re-skin) ------------------------------------ */
+  --color-brand: #4469d7; /* brand primary-100 — primary action / accent */
+  --color-brand-bright: #6d8cf0; /* lifted accent for emphasis on dark */
+  --color-brand-deep: #223a9a; /* brand primary-500 */
+
+  /* ---- Boardroom surfaces (brand-agnostic) ------------------------------ */
+  --color-canvas: #0e1320; /* page background — deep navy */
+  --color-panel: #161c2e; /* card / panel surface */
+  --color-panel-2: #1e2740; /* elevated / hover surface */
+  --color-hairline: #2a3450; /* borders on dark */
+
+  /* ---- Text ------------------------------------------------------------- */
+  --color-ink: #eef1f8; /* primary text */
+  --color-ink-soft: #aab4cc; /* secondary text */
+  --color-ink-faint: #6b7693; /* captions / muted */
+
+  /* ---- Status (brand semantic ramp, tuned for dark) ----------------- */
+  --color-ok: #49bf26;
+  --color-warn: #ff9f43;
+  --color-fail: #ef4d56;
+  --color-unknown: #5b6479;
+
+  /* ---- Type & shape ----------------------------------------------------- */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+
+  --radius-card: 1.5rem; /* rounded-3xl, the brand card language */
+  --radius-pill: 999px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* subtle radial glow so the dark canvas reads as a "command center", not flat black */
+    background-image:
+      radial-gradient(
+        ellipse 80% 50% at 50% -10%,
+        rgba(68, 105, 215, 0.12),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse 60% 50% at 100% 0%,
+        rgba(109, 140, 240, 0.06),
+        transparent 50%
+      );
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgba(68, 105, 215, 0.35);
+  }
+  /* thin, on-brand scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hairline) transparent;
+  }
+}
+
+@layer components {
+  /* The one reusable surface — a flat dark panel with a hairline, mirroring the
+     brand's shadowless rounded-3xl cards but inverted for the boardroom. */
+  .panel {
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+  }
+  .panel-hover {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .panel-hover:hover {
+    background-color: var(--color-panel-2);
+    border-color: var(--color-brand);
+  }
+  /* uppercase eyebrow accent, same idiom as the brand design system */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-brand-bright);
+  }
+}

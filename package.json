@@ -1,0 +1,61 @@
+{
+  "name": "honestdog-ai-ceo",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Give any company an autonomous AI C-suite. Point it at your GitHub + website and a CEO/CMO/CPO/COO/CTO analyze your codebase, product, and market — then run alongside you.",
+  "license": "MIT",
+  "author": "Sufyan Osamah",
+  "repository": "github:sufyman/honestdog-ai-ceo",
+  "homepage": "https://github.com/sufyman/honestdog-ai-ceo",
+  "keywords": ["ai", "agent", "ai-agent", "claude", "anthropic", "autonomous", "ceo", "c-suite", "dashboard", "openai", "gemini"],
+  "engines": { "node": ">=20" },
+  "files": [
+    "app",
+    "components",
+    "lib",
+    "cli",
+    "templates",
+    "scripts",
+    "middleware.ts",
+    "next.config.mjs",
+    "tsconfig.json",
+    "postcss.config.mjs",
+    "eslint.config.mjs",
+    "ecosystem.config.cjs",
+    ".env.local.example",
+    "HOSTING.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": { "ai-ceo": "cli/index.mjs" },
+  "scripts": {
+    "onboard": "node cli/index.mjs",
+    "implement": "node cli/implement.mjs",
+    "dev": "next dev -p 4100",
+    "serve": "next dev -H 0.0.0.0 -p 4100",
+    "start": "next start -p 4100",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "deck": "node scripts/board-deck.mjs",
+    "deck:pdf": "node scripts/board-deck.mjs --pdf"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.186",
+    "next": "^16.2.9",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "^16.2.9",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.7.0"
+  },
+  "optionalDependencies": {
+    "puppeteer": "^24.10.0"
+  }
+}
